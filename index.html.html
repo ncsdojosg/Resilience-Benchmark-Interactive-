@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Led Workplace Resilience Benchmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#00205C;
+    --cyan:#00A7E1;
+    --magenta:#E82370;
+    --navy-700:#001540;
+    --ink:#0d1b3e;
+    --slate:#5a6478;
+    --line:#e3e7f0;
+    --paper:#f5f7fb;
+    --card:#ffffff;
+    --good:#0d9f6e;
+    --shadow:0 1px 2px rgba(0,32,92,.06),0 8px 28px rgba(0,32,92,.08);
+    --shadow-lg:0 18px 50px rgba(0,32,92,.16);
+    --r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Ubuntu',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(0,167,225,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(232,35,112,.07), transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:clamp(20px,4vw,56px) clamp(16px,4vw,32px)}
+  .screen{display:none;animation:fadeUp .5s cubic-bezier(.2,.7,.2,1) both}
+  .screen.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes qIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  @keyframes qOut{to{opacity:0;transform:translateX(-26px)}}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+
+  /* ---------- Brandmark ---------- */
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}
+  .brand .glyph{
+    width:42px;height:42px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,var(--navy),var(--cyan));
+    display:grid;place-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .brand .glyph::after{content:"";position:absolute;inset:0;background:
+    radial-gradient(circle at 70% 20%, rgba(255,255,255,.4), transparent 45%)}
+  .brand .glyph svg{position:relative;z-index:1}
+  .brand .label{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);font-weight:500}
+  .brand .label b{color:var(--navy);font-weight:700;display:block;letter-spacing:.04em;font-size:13px}
+
+  /* ---------- Landing ---------- */
+  .hero{
+    background:var(--card);border-radius:26px;padding:clamp(30px,5vw,60px);
+    box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .hero::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,var(--navy),var(--cyan) 55%,var(--magenta))}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--magenta);
+    box-shadow:0 0 0 4px rgba(232,35,112,.15)}
+  h1{font-size:clamp(30px,5vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.08;color:var(--navy)}
+  h1 .accent{color:var(--cyan)}
+  .lede{font-size:clamp(16px,2vw,18.5px);color:var(--slate);max-width:60ch;margin-top:18px;font-weight:300}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 34px}
+  .chip{font-size:13px;font-weight:500;color:var(--navy);background:rgba(0,167,225,.10);
+    border:1px solid rgba(0,167,225,.22);padding:7px 14px;border-radius:100px}
+  .btn{
+    font-family:inherit;font-size:16px;font-weight:500;cursor:pointer;border:none;
+    border-radius:14px;padding:15px 30px;transition:transform .18s,box-shadow .18s,background .2s;
+    display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn-primary{background:var(--navy);color:#fff;box-shadow:0 10px 24px rgba(0,32,92,.28)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(0,32,92,.34);background:var(--navy-700)}
+  .btn-primary svg{transition:transform .2s}
+  .btn-primary:hover svg{transform:translateX(4px)}
+  .btn:focus-visible{outline:3px solid var(--magenta);outline-offset:3px}
+
+  /* ---------- Question screen ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:8px}
+  .section-tag{font-size:12.5px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--magenta)}
+  .counter{font-size:14px;font-weight:500;color:var(--slate)}
+  .counter b{color:var(--navy)}
+  .progress-shell{height:9px;background:#e7ecf5;border-radius:100px;overflow:hidden;margin:14px 0 4px}
+  .progress-fill{height:100%;width:0;border-radius:100px;
+    background:linear-gradient(90deg,var(--navy),var(--cyan));transition:width .55s cubic-bezier(.2,.7,.2,1)}
+  .pct{text-align:right;font-size:12.5px;font-weight:500;color:var(--cyan)}
+  .qcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);
+    padding:clamp(24px,4vw,40px);margin-top:22px}
+  .instructions{display:flex;gap:12px;align-items:flex-start;margin-top:22px;
+    background:linear-gradient(135deg,rgba(0,167,225,.08),rgba(0,32,92,.04));
+    border:1px solid rgba(0,167,225,.20);border-radius:14px;padding:15px 18px;
+    font-size:14px;color:var(--ink);font-weight:300;line-height:1.5}
+  .instructions svg{flex:none;margin-top:1px}
+  .instructions b{color:var(--navy);font-weight:700}
+  .qcard.anim{animation:qIn .42s cubic-bezier(.2,.7,.2,1) both}
+  .qnum{font-size:13px;font-weight:700;color:var(--cyan);letter-spacing:.08em;margin-bottom:12px}
+  .qtext{font-size:clamp(20px,3vw,26px);font-weight:500;color:var(--navy);line-height:1.3;letter-spacing:-.01em}
+  .options{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+  .opt{
+    display:flex;align-items:center;gap:18px;text-align:left;width:100%;cursor:pointer;
+    background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;
+    font-family:inherit;transition:border-color .18s,transform .14s,box-shadow .18s,background .18s;
+  }
+  .opt:hover{border-color:var(--cyan);transform:translateX(4px);box-shadow:0 6px 18px rgba(0,167,225,.14)}
+  .opt:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+  .opt.chosen{border-color:var(--navy);background:rgba(0,32,92,.04)}
+  .opt .val{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+    font-weight:700;font-size:17px;color:var(--navy);background:rgba(0,167,225,.13);transition:.18s}
+  .opt:hover .val,.opt.chosen .val{background:var(--navy);color:#fff}
+  .opt .txt{font-size:15.5px;font-weight:400;color:var(--ink)}
+  .backbtn{margin-top:20px;background:none;border:none;color:var(--slate);font-family:inherit;
+    font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:8px 4px}
+  .backbtn:hover{color:var(--navy)}
+  .backbtn:disabled{opacity:.35;cursor:not-allowed}
+
+  /* ---------- Results ---------- */
+  .results-head{text-align:center;margin-bottom:8px}
+  .results-head .eyebrow{justify-content:center}
+  .badge-card{
+    background:linear-gradient(150deg,var(--navy),var(--navy-700));color:#fff;
+    border-radius:24px;padding:clamp(30px,5vw,48px);text-align:center;position:relative;overflow:hidden;
+    box-shadow:var(--shadow-lg);animation:pop .55s cubic-bezier(.2,.8,.2,1) both;margin-bottom:24px;
+  }
+  .badge-card::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(500px 260px at 80% -20%, rgba(0,167,225,.45), transparent 60%),
+    radial-gradient(360px 200px at 0% 120%, rgba(232,35,112,.35), transparent 60%)}
+  .badge-card>*{position:relative;z-index:1}
+  .medal{width:96px;height:96px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--cyan),#7fd6f4);box-shadow:0 0 0 8px rgba(255,255,255,.10),0 14px 40px rgba(0,167,225,.5)}
+  .badge-name{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#9fd9f3;font-weight:500}
+  .badge-title{font-size:clamp(24px,4vw,34px);font-weight:700;margin:6px 0 4px;letter-spacing:-.01em}
+  .score-big{font-size:clamp(48px,9vw,76px);font-weight:700;line-height:1;margin:18px 0 2px;
+    background:linear-gradient(120deg,#fff,#bfe6f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .score-big span{font-size:.4em;color:#9fd9f3;-webkit-text-fill-color:#9fd9f3}
+  .badge-level{display:inline-block;margin-top:14px;font-size:14px;font-weight:500;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px 18px;border-radius:100px}
+  .statement{font-size:16px;color:#dce6f5;font-weight:300;max-width:54ch;margin:18px auto 0;font-style:italic}
+
+  .panel{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(22px,4vw,32px);margin-bottom:20px}
+  .panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:700;margin-bottom:18px}
+  .breakdown{display:grid;gap:18px}
+  .bd-row .bd-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+  .bd-row .bd-name{font-size:15px;font-weight:500;color:var(--navy)}
+  .bd-row .bd-score{font-size:15px;font-weight:700;color:var(--ink)}
+  .bd-row .bd-score small{color:var(--slate);font-weight:400}
+  .bar{height:11px;background:#eef1f7;border-radius:100px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:100px;width:0;transition:width 1s cubic-bezier(.2,.7,.2,1)}
+  .bar.c1 i{background:linear-gradient(90deg,var(--magenta),#f4789f)}
+  .bar.c2 i{background:linear-gradient(90deg,var(--cyan),#6fcef0)}
+  .bar.c3 i{background:linear-gradient(90deg,var(--navy),var(--cyan))}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+  .col{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:clamp(22px,4vw,30px)}
+  .col.dev{border-top:3px solid var(--magenta)}
+  .col.str{border-top:3px solid var(--good)}
+  .col h3{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+  .col ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+  .col li{font-size:14.5px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;font-weight:300}
+  .col li .ic{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;margin-top:1px}
+  .str li .ic{background:rgba(13,159,110,.13);color:var(--good)}
+  .dev li .ic{background:rgba(232,35,112,.12);color:var(--magenta)}
+
+  .prose p{font-size:15.5px;color:var(--ink);font-weight:300;margin-bottom:12px}
+  .prose p:last-child{margin-bottom:0}
+  .insight{background:linear-gradient(135deg,rgba(0,167,225,.07),rgba(0,32,92,.04));
+    border:1px solid rgba(0,167,225,.18);border-radius:14px;padding:20px 22px}
+  .actions-list{counter-reset:a;display:flex;flex-direction:column;gap:14px}
+  .action{display:flex;gap:16px;align-items:flex-start}
+  .action .n{flex:none;counter-increment:a;width:34px;height:34px;border-radius:10px;
+    background:var(--navy);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+  .action .n::before{content:counter(a)}
+  .action .ad{font-size:15px;color:var(--ink)}
+  .action .ad b{color:var(--navy);font-weight:700;display:block;margin-bottom:2px}
+
+  .prompt-box{background:#fbfcfe;border:1px dashed var(--line);border-radius:14px;padding:20px;
+    font-size:13.5px;color:var(--slate);white-space:pre-wrap;height:260px;overflow:auto;font-weight:300;line-height:1.6;
+    width:100%;font-family:inherit;resize:vertical;display:block}
+  .prompt-box:focus{outline:2px solid var(--cyan);outline-offset:1px;border-style:solid}
+  .btn-bar{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+  .btn-secondary{background:var(--cyan);color:#fff}
+  .btn-secondary:hover{background:#0091c4;transform:translateY(-2px)}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--navy);transform:translateY(-2px)}
+  .btn-accent{background:var(--magenta);color:#fff}
+  .btn-accent:hover{background:#cf1b60;transform:translateY(-2px)}
+  .btn.sm{font-size:14.5px;padding:13px 22px}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--navy);color:#fff;padding:13px 24px;border-radius:12px;font-size:14.5px;font-weight:500;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.3s;z-index:50;display:flex;gap:9px;align-items:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:680px){
+    .two-col{grid-template-columns:1fr}
+    .opt .txt{font-size:14.5px}
+    .btn-bar .btn{flex:1;justify-content:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="glyph">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-5z" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12l2.4 2.4L16 9.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="label">Workplace Transformation<b>Resilience Benchmark</b></div>
+  </div>
+
+  <!-- ===================== LANDING ===================== -->
+  <section id="landing" class="screen active">
+    <div class="hero">
+      <span class="eyebrow"><span class="dot"></span>AI-Readiness Programme</span>
+      <h1>AI-Led Workplace <span class="accent">Resilience</span> Benchmark</h1>
+      <p class="lede">This benchmark helps you understand your current resilience when navigating workplace change, uncertainty and AI-driven transformation. You'll answer 10 short questions and receive a personalised results dashboard.</p>
+      <div class="meta-row">
+        <span class="chip">10 questions</span>
+        <span class="chip">≈ 3 minutes</span>
+        <span class="chip">Personalised dashboard</span>
+        <span class="chip">No data leaves your device</span>
+      </div>
+      <button class="btn btn-primary" onclick="start()">
+        Start Benchmark
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================== QUIZ ===================== -->
+  <section id="quiz" class="screen">
+    <div class="topbar">
+      <span class="section-tag" id="sectionTag"></span>
+      <span class="counter">Question <b id="qCur">1</b> of <b>10</b></span>
+    </div>
+    <div class="progress-shell"><div class="progress-fill" id="bar"></div></div>
+    <div class="pct" id="pct">0% complete</div>
+
+    <div class="instructions" id="instructions">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="var(--cyan)" stroke-width="1.8"/><path d="M12 11v5M12 7.5v.5" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><b>For Questions 1–5,</b> higher scores indicate lower levels of stress and pressure. <b>For Questions 6–10,</b> higher scores indicate stronger resilience and adaptability behaviours.</div>
+    </div>
+
+    <div class="qcard anim" id="qcard">
+      <div class="qnum" id="qnum">Question 1</div>
+      <div class="qtext" id="qtext"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <button class="backbtn" id="backBtn" onclick="goBack()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Previous question
+    </button>
+  </section>
+
+  <!-- ===================== RESULTS ===================== -->
+  <section id="results" class="screen">
+    <div class="results-head">
+      <span class="eyebrow"><span class="dot"></span>Your Benchmark Results</span>
+    </div>
+
+    <div class="badge-card">
+      <div class="medal" id="medal"></div>
+      <div class="badge-name" id="badgeName"></div>
+      <div class="badge-title" id="benchLevel"></div>
+      <div class="score-big" id="scoreBig">0<span>/50</span></div>
+      <div class="badge-level" id="badgeLabel"></div>
+      <p class="statement" id="statement"></p>
+    </div>
+
+    <div class="panel">
+      <h2>Score Breakdown</h2>
+      <div class="breakdown">
+        <div class="bd-row">
+          <div class="bd-top"><span class="bd-name">Challenges &amp; Stressors</span><span class="bd-score" id="s1">0 <small>/ 25</small></span></div>
+          <div class="bar c1"><i id="b1"></i></div>
+        </div>
+        <div class="bd-row">
+          <div class="bd-top"><span class="bd-name">Adaptability &amp; Recovery</span><span class="bd-score" id="s2">0 <small>/ 25</small></span></div>
+          <div class="bar c2"><i id="b2"></i></div>
+        </div>
+        <div class="bd-row">
+          <div class="bd-top"><span class="bd-name">Overall Resilience</span><span class="bd-score" id="s3">0 <small>/ 50</small></span></div>
+          <div class="bar c3"><i id="b3"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="col str">
+        <h3><span>🟢</span> Resilience Strengths</h3>
+        <ul id="strengths"></ul>
+      </div>
+      <div class="col dev">
+        <h3><span>🎯</span> Development Opportunities</h3>
+        <ul id="dev"></ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>What Your Results Mean</h2>
+      <div class="prose" id="meaning"></div>
+    </div>
+
+    <div class="panel">
+      <h2>AI Workplace Insights</h2>
+      <div class="insight prose" id="aiInsight"></div>
+    </div>
+
+    <div class="panel">
+      <h2>3 Recommended Actions</h2>
+      <div class="actions-list" id="actions"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Use the Following GenAI Prompt</h2>
+      <p style="font-size:14.5px;color:var(--slate);font-weight:300;margin-bottom:16px">Copy and paste the following prompt into an in-house Gen AI platform to explore your results, uncover blind spots and build a resilience plan.</p>
+      <textarea class="prompt-box" id="promptBox" readonly></textarea>
+      <div class="btn-bar">
+        <button class="btn btn-secondary sm" onclick="copyPrompt()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="#fff" stroke-width="1.8"/><path d="M5 15V5a2 2 0 012-2h10" stroke="#fff" stroke-width="1.8"/></svg>
+          Copy GenAI Prompt
+        </button>
+        <button class="btn btn-accent sm" onclick="downloadPDF()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download PDF Summary
+        </button>
+        <button class="btn btn-ghost sm" onclick="retake()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6M20 20v-6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 10a8 8 0 00-14.9-3M4 14a8 8 0 0014.9 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Retake Benchmark
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Data ---------------- */
+const REVERSE = ["1 — Completely true of me","2 — Very true of me","3 — Moderately true of me","4 — Slightly true of me","5 — Not at all true of me"];
+const FORWARD = ["1 — Not at all true of me","2 — Slightly true of me","3 — Moderately true of me","4 — Very true of me","5 — Completely true of me"];
+
+const QUESTIONS = [
+  {s:"Challenges and Stressors", t:"I struggle to keep up with competing demands and the pace of change at work.", o:REVERSE, vals:[1,2,3,4,5]},
+  {s:"Challenges and Stressors", t:"I feel the pressure to keep up with new AI tools, skills or ways of working.", o:REVERSE, vals:[1,2,3,4,5]},
+  {s:"Challenges and Stressors", t:"I feel emotionally drained or mentally exhausted by my work.", o:REVERSE, vals:[1,2,3,4,5]},
+  {s:"Challenges and Stressors", t:"Even small setbacks or mistakes feel overwhelming.", o:REVERSE, vals:[1,2,3,4,5]},
+  {s:"Challenges and Stressors", t:"Work-related thoughts or concerns are affecting the quality of my sleep.", o:REVERSE, vals:[1,2,3,4,5]},
+  {s:"Adaptability and Recovery", t:"I can adapt to new technologies, AI tools, or ways of working when needed.", o:FORWARD, vals:[1,2,3,4,5]},
+  {s:"Adaptability and Recovery", t:"I can recover quickly after setbacks or facing challenges at work.", o:FORWARD, vals:[1,2,3,4,5]},
+  {s:"Adaptability and Recovery", t:"I remain effective even when priorities or expectations change.", o:FORWARD, vals:[1,2,3,4,5]},
+  {s:"Adaptability and Recovery", t:"I can develop solutions when faced with unfamiliar circumstances.", o:FORWARD, vals:[1,2,3,4,5]},
+  {s:"Adaptability and Recovery", t:"I prioritize variables that are within my control during periods of change and uncertainty.", o:FORWARD, vals:[1,2,3,4,5]},
+];
+
+const LEVELS = [
+  {min:40,max:50,level:"Highly Resilient and Future-Ready",badge:"Future-Ready Navigator",icon:"🧭",
+   statement:"You navigate change with confidence, treating AI-driven transformation as an opportunity rather than a threat.",
+   meaning:["Your responses place you in the strongest resilience band. You manage pressure well, recover quickly from setbacks, and adapt to new tools and ways of working without losing effectiveness.","The key risk at this level isn't fragility — it's complacency or carrying others. Protecting your own renewal and helping peers build the same capability is where your next growth lies."],
+   ai:["You are likely to engage with AI-driven change proactively — experimenting early, reframing disruption as possibility, and steadying those around you. You see uncertainty as workable rather than threatening, which makes you a natural anchor during transformation.","Watch for taking on too much of the team's emotional and cognitive load, which can quietly erode the reserves that make you resilient."],
+   actions:[["Mentor and multiply","Share your adaptation strategies so resilience scales across your team, not just within you."],["Protect your reserves","Build in deliberate recovery so sustained high performance doesn't tip into burnout."],["Lead AI experiments","Pilot new tools and document what works to accelerate adoption around you."]]},
+  {min:30,max:39,level:"Resilient and Adapting Well",badge:"Steady Adapter",icon:"⚖️",
+   statement:"You cope well with most workplace demands and are adapting steadily to AI-driven change.",
+   meaning:["You sit in a healthy resilience band. You handle most pressure effectively and adapt to change with reasonable confidence, with occasional periods where demands feel heavier.","Strengthening recovery habits and your relationship with uncertainty will help you move from coping well to thriving consistently."],
+   ai:["You adapt to AI tools and shifting priorities competently, though intense or sustained change may occasionally stretch you. You're open to new ways of working and recover from most setbacks without lasting impact.","Consolidating consistent recovery routines will help you stay effective when transformation accelerates."],
+   actions:[["Strengthen recovery rituals","Add small, regular practices that reset your energy after demanding stretches."],["Upskill intentionally","Pick one AI capability to deepen each quarter to keep pace with confidence."],["Reframe uncertainty","Practise separating what you can control from what you can't when plans shift."]]},
+  {min:20,max:29,level:"Developing Resilience",badge:"Resilience Builder",icon:"🌱",
+   statement:"You are building your capacity to cope with pressure and adapt to AI-driven change.",
+   meaning:["You're in a developing band. Some workplace demands and pace of change may feel taxing, and setbacks can carry more weight than you'd like. These are common responses to rapid transformation.","Targeted habits around stress management, recovery and skill-building can meaningfully shift your resilience over the coming months."],
+   ai:["You may find AI-driven change demanding at times, with pressure to keep up affecting your energy or confidence. You're capable of adapting, but it can feel effortful when several things change at once.","Small, structured steps to build familiarity with new tools will reduce the sense of being overwhelmed."],
+   actions:[["Break change into steps","Tackle new tools and demands one piece at a time rather than all at once."],["Build a support network","Identify colleagues or mentors you can turn to when pressure rises."],["Manage the stress signals","Address sleep and mental load early — they're the foundation of resilience."]]},
+  {min:10,max:19,level:"Building Resilience",badge:"Growth in Progress",icon:"🌿",
+   statement:"You're at the start of building resilience for an AI-led workplace — and that awareness is the first step.",
+   meaning:["Your responses suggest current demands and the pace of change feel heavy, and setbacks or uncertainty may be taking a real toll. This is an honest and valuable starting point, not a verdict.","Resilience is learnable. Focused support and a few foundational habits can create noticeable change, and reaching out for help is a strength, not a weakness."],
+   ai:["AI-driven change may currently feel overwhelming, with pressure to keep up affecting wellbeing and confidence. You may be operating in survival mode during periods of transformation.","Prioritising wellbeing and securing support will create the stable base from which adaptability can grow."],
+   actions:[["Prioritise wellbeing first","Protect sleep, rest and mental load before adding new demands."],["Seek support early","Speak with a manager, mentor or wellbeing resource about current pressures."],["Start with one small win","Build confidence by mastering a single new tool or routine before expanding."]]},
+];
+
+const STRENGTHS_POOL = {
+  challenge:[
+    {ok:"You stay steady under competing demands and a fast pace of change.", dev:"Competing demands and the pace of change can feel overwhelming."},
+    {ok:"Pressure to keep up with new AI tools doesn't unsettle you.", dev:"Keeping pace with new AI tools and skills feels pressuring."},
+    {ok:"You guard against emotional and mental exhaustion well.", dev:"Work leaves you emotionally drained or mentally exhausted."},
+    {ok:"Setbacks and mistakes stay in proportion for you.", dev:"Small setbacks or mistakes can feel overwhelming."},
+    {ok:"Work concerns rarely disturb your sleep.", dev:"Work concerns are affecting the quality of your sleep."},
+  ],
+  adapt:[
+    {ok:"You adapt readily to new technologies and ways of working.", dev:"Adapting to new AI tools and ways of working takes effort."},
+    {ok:"You recover quickly after setbacks and challenges.", dev:"Recovering quickly after setbacks is an area to grow."},
+    {ok:"You stay effective when priorities or expectations shift.", dev:"Staying effective through shifting priorities is challenging."},
+    {ok:"You generate solutions in unfamiliar circumstances.", dev:"Finding solutions in unfamiliar situations feels difficult."},
+    {ok:"You focus on what's in your control during uncertainty.", dev:"Focusing on what's controllable during change is developing."},
+  ]
+};
+
+/* ---------------- State ---------------- */
+let idx = 0;
+const answers = new Array(10).fill(null);
+
+const $ = id => document.getElementById(id);
+
+function start(){
+  show("quiz");
+  idx = 0;
+  renderQuestion(true);
+}
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function renderQuestion(first){
+  const q = QUESTIONS[idx];
+  $("sectionTag").textContent = q.s;
+  $("qCur").textContent = idx+1;
+  $("qnum").textContent = "Question " + (idx+1);
+  $("qtext").textContent = q.t;
+  $("backBtn").disabled = idx === 0;
+
+  const pctVal = Math.round((idx)/10*100);
+  $("bar").style.width = pctVal + "%";
+  $("pct").textContent = pctVal + "% complete";
+
+  const opts = $("options");
+  opts.innerHTML = "";
+  q.o.forEach((label, i)=>{
+    const val = q.vals[i];
+    const num = label.split(" — ")[0];
+    const txt = label.split(" — ")[1];
+    const b = document.createElement("button");
+    b.className = "opt" + (answers[idx]===val ? " chosen":"");
+    b.innerHTML = `<span class="val">${num}</span><span class="txt">${txt}</span>`;
+    b.onclick = ()=>choose(val);
+    opts.appendChild(b);
+  });
+
+  if(!first){
+    const c = $("qcard");
+    c.classList.remove("anim"); void c.offsetWidth; c.classList.add("anim");
+  }
+}
+
+function choose(val){
+  answers[idx] = val;
+  document.querySelectorAll(".opt").forEach(o=>o.classList.remove("chosen"));
+  event.currentTarget.classList.add("chosen");
+
+  const pctVal = Math.round((idx+1)/10*100);
+  $("bar").style.width = pctVal + "%";
+  $("pct").textContent = pctVal + "% complete";
+
+  const c = $("qcard");
+  setTimeout(()=>{
+    if(idx < 9){
+      c.style.animation = "qOut .32s cubic-bezier(.4,0,.6,1) forwards";
+      setTimeout(()=>{ c.style.animation=""; idx++; renderQuestion(false); }, 300);
+    } else {
+      finish();
+    }
+  }, 260);
+}
+
+function goBack(){
+  if(idx>0){ idx--; renderQuestion(false); }
+}
+
+/* ---------------- Results ---------------- */
+let RESULT = {};
+
+function finish(){
+  const c1 = answers.slice(0,5).reduce((a,b)=>a+b,0);
+  const c2 = answers.slice(5,10).reduce((a,b)=>a+b,0);
+  const total = c1 + c2;
+  const lvl = LEVELS.find(l => total>=l.min && total<=l.max);
+
+  // strengths = highest scoring items (4-5), dev = lowest (1-3)
+  const strengths = [], dev = [];
+  answers.forEach((v,i)=>{
+    const pool = i<5 ? STRENGTHS_POOL.challenge[i] : STRENGTHS_POOL.adapt[i-5];
+    if(v>=4) strengths.push(pool.ok); else if(v<=3) dev.push(pool.dev);
+  });
+  if(strengths.length===0) strengths.push("You completed an honest self-assessment — self-awareness is the foundation of resilience.");
+  if(dev.length===0) dev.push("No major development gaps surfaced — focus on sustaining and sharing your resilience.");
+
+  RESULT = {total,c1,c2,lvl,strengths:strengths.slice(0,5),dev:dev.slice(0,5)};
+  renderResults();
+  show("results");
+}
+
+function renderResults(){
+  const {total,c1,c2,lvl,strengths,dev} = RESULT;
+  $("medal").textContent = lvl.icon;
+  $("badgeName").textContent = lvl.badge;
+  $("benchLevel").textContent = lvl.level;
+  $("badgeLabel").textContent = "Benchmark Level · " + lvl.level;
+  $("statement").textContent = lvl.statement;
+
+  // animate score count
+  animateNumber($("scoreBig"), total, 50);
+
+  $("s1").innerHTML = `${c1} <small>/ 25</small>`;
+  $("s2").innerHTML = `${c2} <small>/ 25</small>`;
+  $("s3").innerHTML = `${total} <small>/ 50</small>`;
+  setTimeout(()=>{
+    $("b1").style.width = (c1/25*100)+"%";
+    $("b2").style.width = (c2/25*100)+"%";
+    $("b3").style.width = (total/50*100)+"%";
+  }, 200);
+
+  $("strengths").innerHTML = strengths.map(s=>`<li><span class="ic">✓</span><span>${s}</span></li>`).join("");
+  $("dev").innerHTML = dev.map(s=>`<li><span class="ic">↗</span><span>${s}</span></li>`).join("");
+  $("meaning").innerHTML = lvl.meaning.map(p=>`<p>${p}</p>`).join("");
+  $("aiInsight").innerHTML = lvl.ai.map(p=>`<p>${p}</p>`).join("");
+  $("actions").innerHTML = lvl.actions.map(a=>`<div class="action"><div class="n"></div><div class="ad"><b>${a[0]}</b>${a[1]}</div></div>`).join("");
+
+  $("promptBox").value = buildPrompt();
+}
+
+function animateNumber(el, target, denom){
+  let cur=0; const step = Math.max(1, Math.ceil(target/30));
+  const t = setInterval(()=>{
+    cur += step; if(cur>=target){cur=target;clearInterval(t);}
+    el.innerHTML = cur + `<span>/${denom}</span>`;
+  }, 28);
+}
+
+function buildPrompt(){
+  const {total,c1,c2,lvl,strengths,dev} = RESULT;
+  return `I just completed the AI-Led Workplace Resilience Benchmark. Here are my results:
+
+• Resilience Score: ${total} / 50
+   – Challenges & Stressors: ${c1} / 25
+   – Adaptability & Recovery: ${c2} / 25
+• Benchmark Level: ${lvl.level}
+• Benchmark Badge: ${lvl.badge}
+• Statement: ${lvl.statement}
+
+My resilience strengths:
+${strengths.map(s=>"   – "+s).join("\n")}
+
+My development opportunities:
+${dev.map(s=>"   – "+s).join("\n")}
+
+Please act as an experienced leadership and resilience coach and:
+1. Explain my benchmark results.
+2. Identify my key strengths.
+3. Highlight potential blind spots.
+4. Explain what my results mean in an AI-led workplace.
+5. Suggest practical development actions.
+6. Recommend next steps for improvement.
+
+Keep your tone supportive, direct and actionable.`;
+}
+
+/* ---------------- Buttons ---------------- */
+function copyPrompt(){
+  const text = $("promptBox").value;
+  const done = ()=>toast("GenAI prompt copied to clipboard");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+  } else fallbackCopy(text,done);
+}
+function fallbackCopy(text,cb){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();try{document.execCommand("copy");cb();}catch(e){toast("Copy failed — select manually");}
+  document.body.removeChild(ta);
+}
+
+function toast(msg){
+  const t=$("toast");
+  t.innerHTML=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="#00A7E1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${msg}`;
+  t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2600);
+}
+
+function retake(){
+  answers.fill(null); idx=0;
+  $("bar").style.width="0%"; $("pct").textContent="0% complete";
+  $("b1").style.width="0%";$("b2").style.width="0%";$("b3").style.width="0%";
+  show("landing");
+}
+
+/* ---------------- PDF (print to PDF, no libraries) ---------------- */
+function downloadPDF(){
+  const {total,c1,c2,lvl,strengths,dev} = RESULT;
+  const win = window.open("","_blank");
+  const css = `
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Ubuntu',Arial,sans-serif}
+    body{padding:46px 54px;color:#0d1b3e}
+    .hd{border-bottom:3px solid #00205C;padding-bottom:18px;margin-bottom:26px;display:flex;justify-content:space-between;align-items:flex-end}
+    .hd h1{font-size:22px;color:#00205C}
+    .hd .sub{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#00A7E1;font-weight:700}
+    .hero{background:#00205C;color:#fff;border-radius:14px;padding:26px;text-align:center;margin-bottom:26px}
+    .hero .b{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9fd9f3}
+    .hero .l{font-size:22px;font-weight:700;margin:4px 0}
+    .hero .sc{font-size:46px;font-weight:700;color:#00A7E1}
+    .hero .st{font-size:13px;color:#dce6f5;font-style:italic;margin-top:8px}
+    h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#00A7E1;margin:24px 0 10px;border-bottom:1px solid #e3e7f0;padding-bottom:6px}
+    .bd{display:flex;justify-content:space-between;font-size:13.5px;padding:5px 0}
+    .bd b{color:#00205C}
+    .cols{display:flex;gap:20px;margin-top:6px}
+    .cols>div{flex:1}
+    .cols h3{font-size:13px;color:#00205C;margin-bottom:8px}
+    .cols ul{list-style:none}
+    .cols li{font-size:12.5px;margin-bottom:7px;padding-left:14px;position:relative;color:#33405c}
+    .str li:before{content:"✓";position:absolute;left:0;color:#0d9f6e}
+    .dev li:before{content:"→";position:absolute;left:0;color:#E82370}
+    ol{margin-left:18px;font-size:13px}ol li{margin-bottom:8px}ol b{color:#00205C}
+    .ft{margin-top:30px;border-top:1px solid #e3e7f0;padding-top:12px;font-size:10.5px;color:#8a93a8;text-align:center}
+    @page{margin:14mm}
+  `;
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Resilience Benchmark Summary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>${css}</style></head><body>
+    <div class="hd"><div><div class="sub">AI-Readiness Programme</div><h1>Resilience Benchmark Summary</h1></div>
+      <div style="font-size:11px;color:#8a93a8">${new Date().toLocaleDateString()}</div></div>
+    <div class="hero"><div class="b">${lvl.badge}</div><div class="l">${lvl.level}</div>
+      <div class="sc">${total} / 50</div><div class="st">${lvl.statement}</div></div>
+    <h2>Score Breakdown</h2>
+    <div class="bd"><span>Challenges &amp; Stressors</span><b>${c1} / 25</b></div>
+    <div class="bd"><span>Adaptability &amp; Recovery</span><b>${c2} / 25</b></div>
+    <div class="bd"><span>Overall Resilience</span><b>${total} / 50</b></div>
+    <h2>Strengths &amp; Development Opportunities</h2>
+    <div class="cols">
+      <div class="str"><h3>Resilience Strengths</h3><ul>${strengths.map(s=>`<li>${s}</li>`).join("")}</ul></div>
+      <div class="dev"><h3>Development Opportunities</h3><ul>${dev.map(s=>`<li>${s}</li>`).join("")}</ul></div>
+    </div>
+    <h2>Recommended Actions</h2>
+    <ol>${lvl.actions.map(a=>`<li><b>${a[0]}.</b> ${a[1]}</li>`).join("")}</ol>
+    <div class="ft">Generated by the AI-Led Workplace Resilience Benchmark · For leadership development &amp; AI-readiness programmes</div>
+    <script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script>
+  </body></html>`);
+  win.document.close();
+  toast("Opening PDF summary — use Save as PDF");
+}
+</script>
+</body>
+</html>
